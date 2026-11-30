@@ -1,13 +1,13 @@
-/* Arthur Lopes Santos Silva - Rotas de Cadastro e Edicao de Demanda */
+/* Arthur Lopes Santos Silva - Rotas de Cadastro e Edição de Demanda */
 
 /* POST /demandas  - cadastra uma demanda nova
-   PUT  /demandas/:id - edita uma demanda que ja existe
+   PUT  /demandas/:id - edita uma demanda que já existe
 
-   Toda validacao feita aqui e repetida do lado do servidor de proposito:
-   a validacao em JavaScript da tela nao substitui a validacao da API,
-   porque a requisicao pode vir de fora do sistema.
+   Toda validação feita aqui é repetida do lado do servidor de propósito:
+   a validação em JavaScript da tela não substitui a validação da API,
+   porque a requisição pode vir de fora do sistema.
 
-   Os dados nao ficam mais em memoria: todas as consultas e escritas passam
+   Os dados não ficam mais em memória: todas as consultas e escritas passam
    pelos repositorios, que usam oracledb via data/conexao.ts. */
 
 import { Router, Request, Response } from "express";
@@ -31,7 +31,7 @@ const PRIORIDADES_PERMITIDAS = ["Crítica", "Alta", "Média", "Baixa"];
 
 /* Ciclo de vida do status (item 2.2.4 do documento de escopo).
    Para cada status atual, a lista diz para quais status ele pode mudar.
-   Uma demanda Concluida nao muda mais. Uma Cancelada tambem nao. */
+   Uma demanda Concluída não muda mais. Uma Cancelada também não. */
 const TRANSICOES_PERMITIDAS: { [status: string]: string[] } = {
     "Aberta": ["Em andamento", "Cancelada"],
     "Em andamento": ["Em revisão", "Cancelada"],
@@ -44,7 +44,7 @@ const TRANSICOES_PERMITIDAS: { [status: string]: string[] } = {
 /* ===== FUNCOES DE APOIO ===== */
 
 /* Confere se o valor recebido e um texto preenchido.
-   Usa trim() para que um texto so com espacos conte como vazio. */
+   Usa trim() para que um texto só com espaços conte como vazio. */
 function textoPreenchido(valor: any): boolean {
     if (typeof valor !== "string") {
         return false;
@@ -74,7 +74,7 @@ function dataValida(valor: string): boolean {
     }
 
     /* Monta a data e confere se ela continua igual ao que foi enviado.
-       Se o dia nao existir, o JavaScript ajusta e os textos ficam diferentes. */
+       Se o dia não existir, o JavaScript ajusta e os textos ficam diferentes. */
     const data = new Date(valor);
 
     if (isNaN(data.getTime()) === true) {
@@ -98,7 +98,7 @@ class FeriadosIndisponiveis extends Error {
 const TEMPO_LIMITE_FERIADOS = 5000; // milissegundos
 
 /* Consulta a API externa de feriados nacionais (item 2.2.5 do escopo).
-   Devolve o nome do feriado quando a data cair em um, ou null quando nao cair.
+   Devolve o nome do feriado quando a data cair em um, ou null quando não cair.
 
    Fail-closed: timeout, erro de rede, HTTP diferente de 2xx ou JSON inválido
    geram FeriadosIndisponiveis. Nesses casos o cadastro/atualização NÃO segue. */
@@ -108,6 +108,7 @@ async function nomeDoFeriado(data: string): Promise<string | null> {
     let resposta: globalThis.Response;
 
     try {
+        /* Chamada à BrasilAPI: busca os feriados nacionais do ano do prazo. */
         resposta = await fetch("https://brasilapi.com.br/api/feriados/v1/" + ano, {
             signal: AbortSignal.timeout(TEMPO_LIMITE_FERIADOS)
         });
@@ -159,6 +160,7 @@ function normalizar(texto: string): string {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
+/* Devolve o texto sem espaços nas pontas, ou um texto vazio quando o valor não é texto. */
 function textoRecebido(valor: unknown): string {
     return typeof valor === "string" ? valor.trim() : "";
 }
@@ -168,6 +170,8 @@ function valorDaLista(valor: string, lista: string[]): string | null {
     return lista.find(item => normalizar(item) === normalizar(valor)) ?? null;
 }
 
+/* ===== GET /demandas ===== */
+/* Lista as demandas que o usuário pode ver, aplicando os filtros, a busca e a ordenação pedidos. */
 rotas.get("/demandas", verificarToken, async function (req: Request, res: Response) {
     const { status, prioridade, tipo, responsavel, projeto, busca, ordenarPor, direcao } = req.query;
 
@@ -290,19 +294,19 @@ rotas.get("/demandas", verificarToken, async function (req: Request, res: Respon
     return res.status(200).json({ total: resposta.length, demandas: resposta });
 });
 
-/* ===== VALIDACAO DOS CAMPOS =====
-   Usada pelo POST e pelo PUT, porque os campos sao os mesmos.
+/* ===== VALIDAÇÃO DOS CAMPOS =====
+   Usada pelo POST e pelo PUT, porque os campos são os mesmos.
    Devolve a lista de erros encontrados (vazia quando esta tudo certo).
 
-   prazoAtual: usado so no PUT. Quando o prazo enviado e igual ao que ja
-   esta gravado, ele nao e validado de novo. Sem isso, uma demanda com prazo
-   vencido nunca mais conseguiria mudar de status (nem ser concluida ou
+   prazoAtual: usado só no PUT. Quando o prazo enviado é igual ao que já
+   está gravado, ele não é validado de novo. Sem isso, uma demanda com prazo
+   vencido nunca mais conseguiria mudar de status (nem ser concluída ou
    cancelada), e toda troca de status dependeria da BrasilAPI estar no ar. */
 async function validarCampos(corpo: any, prazoAtual: string | null = null): Promise<string[]> {
 
     const erros: string[] = [];
 
-    /* --- Titulo: obrigatorio, de 5 a 120 caracteres --- */
+    /* --- Título: obrigatório, de 5 a 120 caracteres --- */
     if (textoPreenchido(corpo.titulo) === false) {
         erros.push("O titulo e obrigatorio.");
     } else if (corpo.titulo.trim().length < 5) {
@@ -311,31 +315,31 @@ async function validarCampos(corpo: any, prazoAtual: string | null = null): Prom
         erros.push("O titulo pode ter no maximo 120 caracteres.");
     }
 
-    /* --- Descricao: obrigatoria, com pelo menos 10 caracteres --- */
+    /* --- Descrição: obrigatória, com pelo menos 10 caracteres --- */
     if (textoPreenchido(corpo.descricao) === false) {
         erros.push("A descricao e obrigatoria.");
     } else if (corpo.descricao.trim().length < 10) {
         erros.push("A descricao precisa ter pelo menos 10 caracteres.");
     } else if (corpo.descricao.trim().length > 2000) {
-        /* A coluna descricao do Oracle guarda no maximo 2000 caracteres */
+        /* A coluna descrição do Oracle guarda no máximo 2000 caracteres */
         erros.push("A descricao pode ter no maximo 2000 caracteres.");
     }
 
-    /* --- Tipo: obrigatorio e precisa ser um dos quatro valores aceitos --- */
+    /* --- Tipo: obrigatório e precisa ser um dos quatro valores aceitos --- */
     if (textoPreenchido(corpo.tipo) === false) {
         erros.push("O tipo e obrigatorio.");
     } else if (TIPOS_PERMITIDOS.includes(corpo.tipo) === false) {
         erros.push("O tipo precisa ser Tarefa, Defeito, Melhoria ou Documentação.");
     }
 
-    /* --- Prioridade: obrigatoria e precisa ser uma das quatro aceitas --- */
+    /* --- Prioridade: obrigatória e precisa ser uma das quatro aceitas --- */
     if (textoPreenchido(corpo.prioridade) === false) {
         erros.push("A prioridade e obrigatoria.");
     } else if (PRIORIDADES_PERMITIDAS.includes(corpo.prioridade) === false) {
         erros.push("A prioridade precisa ser Crítica, Alta, Média ou Baixa.");
     }
 
-    /* --- Projeto: obrigatorio e precisa existir no Oracle --- */
+    /* --- Projeto: obrigatório e precisa existir no Oracle --- */
     if (corpo.projetoId === undefined || corpo.projetoId === null || corpo.projetoId === "") {
         erros.push("O projeto e obrigatorio.");
     } else if (idValido(corpo.projetoId) === false) {
@@ -344,14 +348,14 @@ async function validarCampos(corpo: any, prazoAtual: string | null = null): Prom
         erros.push("O projeto informado nao existe.");
     }
 
-    /* --- Responsavel: opcional, mas se vier precisa existir no Oracle --- */
+    /* --- Responsável: opcional, mas se vier precisa existir no Oracle --- */
     if (corpo.responsavelId !== undefined && corpo.responsavelId !== null && corpo.responsavelId !== "") {
         if (idValido(corpo.responsavelId) === false || await usuarioExiste(Number(corpo.responsavelId)) === false) {
             erros.push("O responsavel informado nao existe.");
         }
     }
 
-    /* --- Prazo: opcional. Se vier, confere o formato e se nao e feriado --- */
+    /* --- Prazo: opcional. Se vier, confere o formato e se não é feriado --- */
     if (corpo.prazo !== undefined && corpo.prazo !== null && corpo.prazo !== "" && corpo.prazo !== prazoAtual) {
 
         if (typeof corpo.prazo !== "string" || dataValida(corpo.prazo) === false) {
@@ -403,7 +407,7 @@ rotas.post("/demandas", verificarToken, exigirPerfil("Administrador", "Líder de
         return;
     }
 
-    /* Se houver qualquer erro, devolve 400 e nao cadastra nada */
+    /* Se houver qualquer erro, devolve 400 e não cadastra nada */
     if (erros.length > 0) {
         return res.status(400).json({
             mensagem: "Nao foi possivel cadastrar a demanda.",
@@ -420,8 +424,8 @@ rotas.post("/demandas", verificarToken, exigirPerfil("Administrador", "Líder de
         });
     }
 
-    /* Status, data de criacao e data de atualizacao sao definidos pelo banco.
-       Toda demanda nasce Aberta, mesmo que a requisicao envie outro status. */
+    /* Status, data de criação e data de atualização são definidos pelo banco.
+       Toda demanda nasce Aberta, mesmo que a requisição envie outro status. */
     const dados: DadosDemanda = {
         titulo: corpo.titulo.trim(),
         descricao: corpo.descricao.trim(),
@@ -457,14 +461,14 @@ function mesmoValor(recebido: any, atual: any): boolean {
 }
 
 /* ===== PUT /demandas/:id ===== */
-/* Edita uma demanda que ja existe (item 2.2.5 e 2.2.8 do escopo).
-   O UPDATE e os INSERTs no historico acontecem na MESMA transacao. */
+/* Edita uma demanda que já existe (item 2.2.5 e 2.2.8 do escopo).
+   O UPDATE e os INSERTs no histórico acontecem na MESMA transação. */
 rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Response) {
 
     /* O :id da URL chega como texto, por isso o Number() */
     const id = Number(req.params.id);
 
-    /* 404 quando a demanda nao existe (ou quando o id nem e um numero) */
+    /* 404 quando a demanda não existe (ou quando o id nem é um número) */
     const demanda = idValido(id) ? await buscarDemanda(id) : null;
 
     if (demanda === null) {
@@ -473,7 +477,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
         });
     }
 
-    /* Demanda concluida nao pode mais ser alterada */
+    /* Demanda concluída não pode mais ser alterada */
     if (demanda.status === "Concluída") {
         return res.status(400).json({
             mensagem: "Nao foi possivel alterar a demanda.",
@@ -481,7 +485,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
         });
     }
 
-    /* Cancelada tambem e definitiva. O historico nao e apagado (item 2.2.7). */
+    /* Cancelada também é definitiva. O histórico não é apagado (item 2.2.7). */
     if (demanda.status === "Cancelada") {
         return res.status(400).json({
             mensagem: "Nao foi possivel alterar a demanda.",
@@ -525,7 +529,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
     }
 
     /* Valida os mesmos campos do cadastro. Sem a BrasilAPI, devolve 503.
-       O prazo atual e passado para nao validar de novo um prazo que nao mudou. */
+       O prazo atual é passado para não validar de novo um prazo que não mudou. */
     const erros = await validarComFeriado(req.body, res, demanda.prazo);
 
     if (erros === null) {
@@ -534,7 +538,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
 
     const corpo = req.body;
 
-    /* Lider nao pode mover a demanda para um projeto ao qual nao esta vinculado */
+    /* Líder não pode mover a demanda para um projeto ao qual não está vinculado */
     if (erros.length === 0 && Number(corpo.projetoId) !== demanda.projetoId
         && await podeAcessarProjeto(usuario, Number(corpo.projetoId)) === false) {
         return res.status(403).json({
@@ -542,14 +546,14 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
         });
     }
 
-    /* --- Status: confere se a mudanca e permitida pelo ciclo de vida --- */
-    /* O status novo e opcional: se nao vier, a demanda mantem o atual */
+    /* --- Status: confere se a mudança é permitida pelo ciclo de vida --- */
+    /* O status novo é opcional: se não vier, a demanda mantém o atual */
     let statusNovo = demanda.status;
 
     if (textoPreenchido(corpo.status) === true && corpo.status !== demanda.status) {
 
         /* Lista de para onde o status atual pode ir.
-           O || [] protege contra um status que nao esteja na tabela. */
+           O || [] protege contra um status que não esteja na tabela. */
         const permitidos = TRANSICOES_PERMITIDAS[demanda.status] || [];
 
         /* Membro só faz Aberta→Em andamento e Em andamento→Em revisão (item 2.2.4). */
@@ -579,7 +583,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
         }
     }
 
-    /* Se houver qualquer erro, devolve 400 e nao altera nada */
+    /* Se houver qualquer erro, devolve 400 e não altera nada */
     if (erros.length > 0) {
         return res.status(400).json({
             mensagem: "Nao foi possivel alterar a demanda.",
@@ -611,6 +615,7 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
 
     const histórico: RegistroHistorico[] = [];
 
+    /* Anota no histórico o campo que mudou, com o valor antigo e o novo. */
     function registrarSeMudou(campo: string, anterior: string | null, novo: string | null): void {
         if (mesmoValor(novo, anterior) === false) {
             histórico.push({

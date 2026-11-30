@@ -1,6 +1,6 @@
-/* Arthur Lopes Santos Silva - Conexao da API com o banco Oracle */
+/* Arthur Lopes Santos Silva - Conexão da API com o banco Oracle */
 
-/* Os dados de acesso ficam no arquivo .env, que nao vai para o GitHub.
+/* Os dados de acesso ficam no arquivo .env, que não vai para o GitHub.
    Copie o .env.example para .env e preencha com a sua senha.
    Este import deve vir antes da leitura de process.env abaixo. */
 import "dotenv/config";
@@ -8,26 +8,26 @@ import "dotenv/config";
 import oracledb from "oracledb";
 
 /* Faz o Oracle devolver cada linha como objeto ({ ID: 1, NOME: "..." })
-   em vez de array ([1, "..."]). Fica muito mais facil de ler no codigo. */
+   em vez de array ([1, "..."]). Fica muito mais fácil de ler no código. */
 oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
 
-/* Faz textos longos (CLOB) virem como string pronta, e nao como stream */
+/* Faz textos longos (CLOB) virem como string pronta, e não como stream */
 oracledb.fetchAsString = [oracledb.CLOB];
 
 
 /* ===== DADOS DE ACESSO =====
-   Vem do arquivo .env. Os valores depois do || sao usados
-   quando a variavel nao existir, para o projeto rodar sem configuracao. */
+   Vem do arquivo .env. Os valores depois do || são usados
+   quando a variável não existir, para o projeto rodar sem configuração. */
 const USUARIO = process.env.DB_USUARIO || "fluxo";
 const SENHA = process.env.DB_SENHA || "";
 const CONEXAO = process.env.DB_CONEXAO || "localhost:1521/orclpdb";
 
 
-/* ===== ABRIR A CONEXAO =====
-   Chamada uma unica vez, quando o servidor liga.
+/* ===== ABRIR A CONEXÃO =====
+   Chamada uma única vez, quando o servidor liga.
 
-   Um "pool" e um conjunto de conexoes que fica aberto e vai sendo
-   reaproveitado. Abrir uma conexao nova a cada requisicao seria lento. */
+   Um "pool" é um conjunto de conexões que fica aberto e vai sendo
+   reaproveitado. Abrir uma conexão nova a cada requisição seria lento. */
 export async function iniciarBanco(): Promise<void> {
     /* Sem senha o driver tentaria entrar como usuario/senha vazia e a
        mensagem do Oracle seria confusa. Avisamos o que configurar. */
@@ -46,7 +46,7 @@ export async function iniciarBanco(): Promise<void> {
         poolMax: 5
     });
 
-    /* createPool() so registra os dados: ele não abre conexão com o Oracle.
+    /* createPool() só registra os dados: ele não abre conexão com o Oracle.
        Pegar e devolver uma conexão garante que o banco está realmente acessível
        antes de a API começar a aceitar requisições. */
     try {
@@ -61,7 +61,7 @@ export async function iniciarBanco(): Promise<void> {
 }
 
 /* Fecha o pool quando o servidor e encerrado.
-   O try/catch evita erro caso a conexao nunca tenha sido aberta. */
+   O try/catch evita erro caso a conexão nunca tenha sido aberta. */
 export async function fecharBanco(): Promise<void> {
     try {
         await oracledb.getPool().close(5);
@@ -75,12 +75,12 @@ export async function fecharBanco(): Promise<void> {
 /* ===== CONSULTAR (SELECT) =====
    Devolve a lista de linhas encontradas.
 
-   O segundo parametro sao os valores que entram na consulta.
+   O segundo parâmetro são os valores que entram na consulta.
    Sempre use essa forma, nunca junte texto com +, porque juntar
    texto abre brecha para SQL Injection:
 
    OK:    consultar("SELECT * FROM demandas WHERE id = :id", { id: 5 })
-   NAO:   consultar("SELECT * FROM demandas WHERE id = " + id)              */
+   NÃO:   consultar("SELECT * FROM demandas WHERE id = " + id)              */
 export async function consultar(sql: string, parametros: any = {}): Promise<any[]> {
     const conexao = await oracledb.getConnection();
 
@@ -90,17 +90,17 @@ export async function consultar(sql: string, parametros: any = {}): Promise<any[
 
     } finally {
         /* O finally roda mesmo se a consulta der erro.
-           Sem isso, a conexao nao volta para o pool e o sistema trava. */
+           Sem isso, a conexão não volta para o pool e o sistema trava. */
         await conexao.close();
     }
 }
 
 
 /* ===== EXECUTAR (INSERT, UPDATE, DELETE) =====
-   Devolve o resultado da operacao.
+   Devolve o resultado da operação.
 
-   O autoCommit grava de verdade no banco. Sem ele, a alteracao
-   some quando a conexao fecha. */
+   O autoCommit grava de verdade no banco. Sem ele, a alteração
+   some quando a conexão fecha. */
 export async function executar(sql: string, parametros: any = {}): Promise<any> {
     const conexao = await oracledb.getConnection();
 
@@ -126,6 +126,7 @@ export interface ClienteTransacao {
     executar(sql: string, parametros?: any): Promise<any>;
 }
 
+/* Executa várias operações juntas: ou todas são gravadas, ou nenhuma. */
 export async function executarEmTransacao<T>(fn: (cliente: ClienteTransacao) => Promise<T>): Promise<T> {
     const conexao = await oracledb.getConnection();
 
@@ -151,8 +152,8 @@ export async function executarEmTransacao<T>(fn: (cliente: ClienteTransacao) => 
     }
 }
 
-/* ===== BUSCAR UMA LINHA SO =====
-   Atalho para quando a consulta devolve no maximo um registro.
+/* ===== BUSCAR UMA LINHA SÓ =====
+   Atalho para quando a consulta devolve no máximo um registro.
    Devolve a linha ou null. */
 export async function consultarUm(sql: string, parametros: any = {}): Promise<any | null> {
     const linhas = await consultar(sql, parametros);
