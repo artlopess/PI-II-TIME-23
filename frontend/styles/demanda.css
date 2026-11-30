@@ -208,6 +208,20 @@ body {
   cursor: pointer;
 }
 
+/* Link "Voltar à listagem" no topo do card */
+.link-voltar {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(59, 59, 163);
+  text-decoration: none;
+}
+
+.link-voltar:hover {
+  text-decoration: underline;
+}
+
 /* Aviso de perfil: substitui o formulário quando o usuário não pode usá-lo */
 .aviso-perfil {
   background: #fdecea;

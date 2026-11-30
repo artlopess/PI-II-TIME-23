@@ -32,7 +32,9 @@ export interface DadosDemanda {
 
 /* As colunas do banco viram as mesmas propriedades do contrato antigo.
    TO_CHAR devolve as datas no formato que o frontend já sabia ler:
-   dataCriacao/dataAtualizacao em ISO e prazo em AAAA-MM-DD. */
+   dataCriacao/dataAtualizacao em ISO e prazo em AAAA-MM-DD.
+   Sem o "Z" no final: o Oracle grava o horário local (SYSTIMESTAMP), e o "Z"
+   dizia ao navegador que era horário UTC, mostrando 3 horas a menos. */
 const COLUNAS = `id                  AS "id",
                  titulo              AS "titulo",
                  descricao           AS "descricao",
@@ -41,8 +43,8 @@ const COLUNAS = `id                  AS "id",
                  status              AS "status",
                  projeto_id          AS "projetoId",
                  responsavel_id      AS "responsavelId",
-                 TO_CHAR(data_criacao,     'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS "dataCriacao",
-                 TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS "dataAtualizacao",
+                 TO_CHAR(data_criacao,     'YYYY-MM-DD"T"HH24:MI:SS.FF3') AS "dataCriacao",
+                 TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS.FF3') AS "dataAtualizacao",
                  TO_CHAR(prazo,            'YYYY-MM-DD')                      AS "prazo"`;
 
 // Lista todas as demandas (o filtro por perfil continua na rota)

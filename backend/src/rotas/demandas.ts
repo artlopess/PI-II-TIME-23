@@ -57,6 +57,12 @@ function textoPreenchido(valor: any): boolean {
     return true;
 }
 
+/* Confere se o valor e um id inteiro e positivo (1, 2, 3...).
+   Evita mandar NaN ou texto para o Oracle, o que virava erro 500. */
+function idValido(valor: any): boolean {
+    return Number.isInteger(Number(valor)) && Number(valor) > 0;
+}
+
 /* Confere se a data esta no formato AAAA-MM-DD e se existe de verdade.
    A segunda parte evita aceitar datas como 2026-02-31. */
 function dataValida(valor: string): boolean {
@@ -286,8 +292,13 @@ rotas.get("/demandas", verificarToken, async function (req: Request, res: Respon
 
 /* ===== VALIDACAO DOS CAMPOS =====
    Usada pelo POST e pelo PUT, porque os campos sao os mesmos.
-   Devolve a lista de erros encontrados (vazia quando esta tudo certo). */
-async function validarCampos(corpo: any): Promise<string[]> {
+   Devolve a lista de erros encontrados (vazia quando esta tudo certo).
+
+   prazoAtual: usado so no PUT. Quando o prazo enviado e igual ao que ja
+   esta gravado, ele nao e validado de novo. Sem isso, uma demanda com prazo
+   vencido nunca mais conseguiria mudar de status (nem ser concluida ou
+   cancelada), e toda troca de status dependeria da BrasilAPI estar no ar. */
+async function validarCampos(corpo: any, prazoAtual: string | null = null): Promise<string[]> {
 
     const erros: string[] = [];
 
@@ -305,6 +316,9 @@ async function validarCampos(corpo: any): Promise<string[]> {
         erros.push("A descricao e obrigatoria.");
     } else if (corpo.descricao.trim().length < 10) {
         erros.push("A descricao precisa ter pelo menos 10 caracteres.");
+    } else if (corpo.descricao.trim().length > 2000) {
+        /* A coluna descricao do Oracle guarda no maximo 2000 caracteres */
+        erros.push("A descricao pode ter no maximo 2000 caracteres.");
     }
 
     /* --- Tipo: obrigatorio e precisa ser um dos quatro valores aceitos --- */
@@ -324,21 +338,23 @@ async function validarCampos(corpo: any): Promise<string[]> {
     /* --- Projeto: obrigatorio e precisa existir no Oracle --- */
     if (corpo.projetoId === undefined || corpo.projetoId === null || corpo.projetoId === "") {
         erros.push("O projeto e obrigatorio.");
+    } else if (idValido(corpo.projetoId) === false) {
+        erros.push("O projeto informado nao existe.");
     } else if (await projetoExiste(Number(corpo.projetoId)) === false) {
         erros.push("O projeto informado nao existe.");
     }
 
     /* --- Responsavel: opcional, mas se vier precisa existir no Oracle --- */
     if (corpo.responsavelId !== undefined && corpo.responsavelId !== null && corpo.responsavelId !== "") {
-        if (await usuarioExiste(Number(corpo.responsavelId)) === false) {
+        if (idValido(corpo.responsavelId) === false || await usuarioExiste(Number(corpo.responsavelId)) === false) {
             erros.push("O responsavel informado nao existe.");
         }
     }
 
     /* --- Prazo: opcional. Se vier, confere o formato e se nao e feriado --- */
-    if (corpo.prazo !== undefined && corpo.prazo !== null && corpo.prazo !== "") {
+    if (corpo.prazo !== undefined && corpo.prazo !== null && corpo.prazo !== "" && corpo.prazo !== prazoAtual) {
 
-        if (dataValida(corpo.prazo) === false) {
+        if (typeof corpo.prazo !== "string" || dataValida(corpo.prazo) === false) {
             erros.push("O prazo precisa estar no formato AAAA-MM-DD e ser uma data valida.");
         } else if (corpo.prazo < hojeComoTexto()) {
             /* Hoje é permitido; somente datas anteriores são recusadas. */
@@ -359,9 +375,9 @@ async function validarCampos(corpo: any): Promise<string[]> {
 
 /* Envolve a validação para transformar uma falha da BrasilAPI em 503.
    Devolve null quando a resposta de erro já foi enviada ao cliente. */
-async function validarComFeriado(corpo: any, res: Response): Promise<string[] | null> {
+async function validarComFeriado(corpo: any, res: Response, prazoAtual: string | null = null): Promise<string[] | null> {
     try {
-        return await validarCampos(corpo);
+        return await validarCampos(corpo, prazoAtual);
     } catch (erro) {
         if (erro instanceof FeriadosIndisponiveis) {
             res.status(503).json({
@@ -448,8 +464,8 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
     /* O :id da URL chega como texto, por isso o Number() */
     const id = Number(req.params.id);
 
-    /* 404 quando a demanda nao existe */
-    const demanda = await buscarDemanda(id);
+    /* 404 quando a demanda nao existe (ou quando o id nem e um numero) */
+    const demanda = idValido(id) ? await buscarDemanda(id) : null;
 
     if (demanda === null) {
         return res.status(404).json({
@@ -508,14 +524,23 @@ rotas.put("/demandas/:id", verificarToken, async function (req: Request, res: Re
         }
     }
 
-    /* Valida os mesmos campos do cadastro. Sem a BrasilAPI, devolve 503. */
-    const erros = await validarComFeriado(req.body, res);
+    /* Valida os mesmos campos do cadastro. Sem a BrasilAPI, devolve 503.
+       O prazo atual e passado para nao validar de novo um prazo que nao mudou. */
+    const erros = await validarComFeriado(req.body, res, demanda.prazo);
 
     if (erros === null) {
         return;
     }
 
     const corpo = req.body;
+
+    /* Lider nao pode mover a demanda para um projeto ao qual nao esta vinculado */
+    if (erros.length === 0 && Number(corpo.projetoId) !== demanda.projetoId
+        && await podeAcessarProjeto(usuario, Number(corpo.projetoId)) === false) {
+        return res.status(403).json({
+            mensagem: "Você não tem permissão para mover a demanda para este projeto."
+        });
+    }
 
     /* --- Status: confere se a mudanca e permitida pelo ciclo de vida --- */
     /* O status novo e opcional: se nao vier, a demanda mantem o atual */
