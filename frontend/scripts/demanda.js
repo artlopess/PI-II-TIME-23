@@ -236,6 +236,7 @@ async function carregarProjetos() {
     const campo = document.getElementById("projeto");
 
     try {
+        /* Chamada à API: busca os projetos para preencher a lista. */
         const resposta = await requisitarApi("/projetos");
 
         if (resposta.ok === false) {
@@ -272,6 +273,7 @@ async function carregarResponsaveis() {
     const campo = document.getElementById("responsavel");
 
     try {
+        /* Chamada à API: busca os usuários para a lista de responsáveis. */
         const resposta = await requisitarApi("/usuarios");
         const dados = await resposta.json().catch(() => null);
 
@@ -307,6 +309,7 @@ async function carregarResponsaveis() {
    dados.demanda, então o formulário não era preenchido. */
 async function carregarDemanda(id) {
     try {
+        /* Chamada à API: busca os dados da demanda que será editada. */
         const resposta = await requisitarApi("/demandas/" + id);
         const dados = await resposta.json().catch(() => null);
 
@@ -346,6 +349,7 @@ async function carregarDemanda(id) {
    a página terminar de carregar. */
 window.addEventListener("load", iniciarTela);
 
+/* Prepara a tela: confere o login, carrega as listas e, na edição, preenche os dados da demanda. */
 async function iniciarTela() {
     /* Tela protegida: sem token, volta para o login antes de qualquer chamada. */
     exigirLogin();
@@ -548,6 +552,7 @@ async function enviarParaApi() {
     let salvou = false;
 
     try {
+        /* Chamada à API: cadastra (POST) ou salva a edição (PUT) da demanda. */
         const resposta = await requisitarApi(caminho, {
             method: metodo,
             body: JSON.stringify(demanda)
