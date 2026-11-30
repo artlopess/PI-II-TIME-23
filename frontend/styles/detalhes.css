@@ -1,5 +1,8 @@
 /* Pedro Businari Kawamoto - Estilos da Tela de detalhes da demanda */
 
+/* ===== PÁGINA ===== */
+
+/* PÁGINA (body): define a fonte e o fundo cinza-claro e deixa o conteúdo no topo, centralizado na horizontal */
 body {
   margin: 0;
   min-height: 100vh;
@@ -14,7 +17,7 @@ body {
   box-sizing: border-box;
 }
 
-/* Cards empilhados e centralizados: os detalhes ficam em destaque */
+/* CONTAINER PRINCIPAL (.dashboard-container): empilha os cards em coluna, centralizados, com 30px entre eles */
 .dashboard-container {
     display: flex;
     flex-direction: column;
@@ -26,7 +29,9 @@ body {
     box-sizing: border-box;
 }
 
-/* Regras aplicadas a todos os cards */
+/* ===== CARDS ===== */
+
+/* CARD (.card): caixa branca com borda e cantos arredondados; todos os blocos da tela usam esta base */
 .card {
     width: 100%;
     max-width: 700px;
@@ -38,7 +43,9 @@ body {
     box-sizing: border-box;
 }
 
-/* Logo/nome do sistema no topo do card */
+/* ===== LOGO ===== */
+
+/* LOGO (.logo): linha com o quadrado "F" e o nome "Fluxo" no topo do card */
 .logo {
   display: flex;
   align-items: center;
@@ -46,6 +53,7 @@ body {
   margin-bottom: 28px;
 }
 
+/* QUADRADO DA LOGO (.logo-quadrado): quadrado azul de 30px com a letra "F" centralizada */
 .logo-quadrado {
     width: 30px;
     height: 30px;
@@ -59,13 +67,16 @@ body {
     justify-content: center;
 }
 
+/* NOME DA LOGO (.logo-nome): texto "Fluxo" ao lado do quadrado */
 .logo-nome {
   font-family: 'Inter', sans-serif;
   font-weight: 600;
   font-size: 18px;
 }
 
-/* Título principal */
+/* ===== TÍTULO ===== */
+
+/* TÍTULO PRINCIPAL (.card h1): "Detalhes da demanda", no topo de cada card */
 .card h1 {
   font-family: 'Inter', sans-serif;
   font-size: 24px;
@@ -73,6 +84,8 @@ body {
 }
 
 /* ===== ESTILIZAÇÃO DA TABELA ===== */
+
+/* TABELA (table): ocupa a largura toda do card; borders-collapse junta as bordas das células em uma linha só */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -80,6 +93,7 @@ table {
     margin-bottom: 16px;
 }
 
+/* RÓTULOS DA TABELA (table th): coluna da esquerda (Título, Tipo, Status...), em negrito e com fundo cinza */
 table th {
     padding: 10px 12px;
     font-size: 14px;
@@ -91,6 +105,7 @@ table th {
     width: 40%;
 }
 
+/* VALORES DA TABELA (table td): coluna da direita, onde o detalhes.js coloca os dados vindos da API */
 table td {
     padding: 10px 12px;
     font-size: 14px;
@@ -101,11 +116,13 @@ table td {
 }
 
 /* ===== HISTÓRICO ESCONDIDO (<details>) ===== */
+
+/* BLOCO DO HISTÓRICO (.historico): o <details> que guarda o histórico escondido até o clique */
 .historico {
     margin-top: 4px;
 }
 
-/* O <summary> é o botão: estilizado como botão e sem a setinha padrão */
+/* BOTÃO DO HISTÓRICO (.historico summary): o <summary> funciona como botão azul, sem a setinha padrão */
 .historico summary {
     display: inline-block;
     padding: 10px 20px;
@@ -119,20 +136,22 @@ table td {
     list-style: none;          /* remove o marcador (Firefox) */
 }
 
+/* MARCADOR PADRÃO (.historico summary::-webkit-details-marker): esconde o triângulo nativo no Chrome e no Edge */
 .historico summary::-webkit-details-marker {
     display: none;             /* remove o marcador (Chrome/Edge) */
 }
 
-/* Seta que indica se está fechado ou aberto */
+/* SETA FECHADO (.historico summary::after): mostra ▾ no fim do botão quando o histórico está fechado */
 .historico summary::after {
     content: " ▾";
 }
 
+/* SETA ABERTO (.historico[open] summary::after): troca a seta para ▴ quando o histórico está aberto */
 .historico[open] summary::after {
     content: " ▴";
 }
 
-/* Lista do histórico: rola dentro do card se ficar longa */
+/* LISTA DO HISTÓRICO (.historico ul): lista das alterações; rola dentro do card se ficar longa (máx. 220px) */
 .historico ul {
     margin: 14px 0 0 0;
     padding-left: 20px;
@@ -140,13 +159,16 @@ table td {
     overflow-y: auto;
 }
 
+/* ITEM DO HISTÓRICO (.historico li): cada linha de alteração, com espaço entre elas */
 .historico li {
     margin-bottom: 10px;
     font-size: 14px;
     line-height: 1.5;
 }
 
-/* Rodapé do card */
+/* ===== RODAPÉ ===== */
+
+/* RODAPÉ (.rodape): texto pequeno e centralizado no fim do card */
 .rodape {
   margin-top: 22px;
   font-size: 12px;
@@ -155,6 +177,8 @@ table td {
 }
 
 /* ===== ERRO RETORNADO PELA API ===== */
+
+/* FAIXA DE ERRO (.erro): caixa vermelha acima dos cards onde aparecem as mensagens de erro da API (404, 400...) */
 .erro {
     width: 100%;
     max-width: 700px;
@@ -167,18 +191,22 @@ table td {
     box-sizing: border-box;
 }
 
-/* O atributo [hidden] perde para o display do .erro se não for reforçado */
+/* ERRO ESCONDIDO (.erro[hidden]): garante que a faixa some quando o atributo hidden está ligado,
+   porque o display da regra acima venceria o hidden */
 .erro[hidden] {
     display: none;
 }
 
 /* ===== CARD DE COMENTÁRIOS ===== */
+
+/* TÍTULO DOS COMENTÁRIOS (.card.card-comentarios h2): "Comentários", acima da lista */
 .card.card-comentarios h2 {
     font-family: 'Inter', sans-serif;
     font-size: 24px;
     margin: 0 0 15px 0;
 }
 
+/* LISTA DE COMENTÁRIOS (.card.card-comentarios ul): lista com autor, data e texto de cada comentário */
 .card.card-comentarios ul {
     margin: 0 0 16px 0;
     padding-left: 20px;
@@ -186,6 +214,8 @@ table td {
     line-height: 1.5;
 }
 
+/* CAMPO DE COMENTÁRIO (.card.card-comentarios textarea): caixa de texto para escrever um comentário novo;
+   só pode ser esticada na vertical */
 .card.card-comentarios textarea {
     width: 100%;
     min-height: 80px;
@@ -198,6 +228,7 @@ table td {
     resize: vertical;
 }
 
+/* BOTÃO COMENTAR (.card.card-comentarios button): botão azul que envia o comentário para a API */
 .card.card-comentarios button {
     margin-top: 10px;
     padding: 10px 20px;
@@ -210,7 +241,10 @@ table td {
     cursor: pointer;
 }
 
-/* Atualização de status permitida para Membro na própria tela de detalhes */
+/* ===== STATUS DO MEMBRO ===== */
+
+/* ÁREA DE STATUS DO MEMBRO (#area-status-membro): caixa cinza com a atualização de status
+   permitida ao Membro da Equipe, na própria tela de detalhes */
 #area-status-membro {
     margin: 16px 0 12px;
     padding: 14px;
@@ -219,6 +253,7 @@ table td {
     border-radius: 8px;
 }
 
+/* BOTÃO DE STATUS (#area-status-membro button): botão azul que salva o novo status */
 #area-status-membro button {
     margin-top: 10px;
     padding: 10px 20px;
@@ -232,6 +267,8 @@ table td {
 }
 
 /* ===== ATALHO PARA FINALIZAR (tela de detalhes) ===== */
+
+/* BOTÃO FINALIZAR (.botao-finalizar): link com cara de botão azul que leva à tela de finalização */
 .botao-finalizar {
     display: inline-block;
     margin-top: 4px;
@@ -245,17 +282,21 @@ table td {
     text-decoration: none;
 }
 
+/* BOTÃO FINALIZAR ESCONDIDO (.botao-finalizar[hidden]): some quando o usuário não pode finalizar a demanda */
 .botao-finalizar[hidden] {
     display: none;
 }
 
 /* ===== TELA DE FINALIZAÇÃO ===== */
+
+/* SUBTÍTULO (.subtitulo): texto explicativo logo abaixo do título da tela de finalização */
 .subtitulo {
     font-size: 14px;
     line-height: 1.5;
     margin: 0 0 18px 0;
 }
 
+/* RESUMO DA DEMANDA (.resumo-demanda): caixa cinza com os dados principais da demanda que será finalizada */
 .resumo-demanda {
     background: #f9f9f9;
     border: 1px solid rgb(0, 0, 0);
@@ -265,16 +306,20 @@ table td {
     line-height: 1.6;
 }
 
+/* MENSAGENS ESCONDIDAS (.mensagem[hidden], .sucesso[hidden], .erro[hidden]): somem quando o atributo hidden
+   está ligado; o display de cada classe venceria o hidden sem esta regra */
 .mensagem[hidden],
 .sucesso[hidden],
 .erro[hidden] {
     display: none;
 }
 
+/* MENSAGEM (.mensagem): espaço em volta dos avisos mostrados na tela de finalização */
 .mensagem {
     margin: 14px 0;
 }
 
+/* MENSAGEM DE SUCESSO (.sucesso): caixa verde que aparece quando a operação dá certo */
 .sucesso {
     width: 100%;
     max-width: 700px;
@@ -287,10 +332,12 @@ table td {
     box-sizing: border-box;
 }
 
+/* GRUPO DE CAMPO (.campo-finalizacao): espaço entre um campo do formulário de finalização e o seguinte */
 .campo-finalizacao {
     margin-bottom: 18px;
 }
 
+/* RÓTULO DO CAMPO (.campo-finalizacao label): nome do campo, em negrito, acima da caixa */
 .campo-finalizacao label {
     display: block;
     font-size: 14px;
@@ -298,6 +345,8 @@ table td {
     margin-bottom: 6px;
 }
 
+/* CAIXAS DO FORMULÁRIO (.campo-finalizacao select, input, textarea): mesmo visual para lista, campo de texto
+   e área de texto, ocupando a largura toda */
 .campo-finalizacao select,
 .campo-finalizacao input,
 .campo-finalizacao textarea {
@@ -310,15 +359,18 @@ table td {
     box-sizing: border-box;
 }
 
+/* ÁREA DE TEXTO (.campo-finalizacao textarea): altura mínima maior e só redimensiona na vertical */
 .campo-finalizacao textarea {
     min-height: 90px;
     resize: vertical;
 }
 
+/* CAMPO COM ERRO (.campo-finalizacao .campo-erro): borda vermelha no campo que falhou na validação */
 .campo-finalizacao .campo-erro {
     border-color: #c0392b;
 }
 
+/* BOTÃO DE ENVIO (#formFinalizacao > button): botão azul que envia o formulário de finalização */
 #formFinalizacao > button {
     padding: 10px 20px;
     background: rgb(59, 59, 163);
@@ -330,11 +382,14 @@ table td {
     cursor: pointer;
 }
 
+/* BOTÃO DESABILITADO (#formFinalizacao > button:disabled): fica apagado e com cursor de proibido
+   enquanto o envio não pode ser feito */
 #formFinalizacao > button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
+/* TEXTO DE AJUDA E CONTADOR (.ajuda, .contador): textos pequenos e cinza embaixo do campo */
 .ajuda,
 .contador {
     display: block;
@@ -343,40 +398,50 @@ table td {
     color: #555;
 }
 
+/* CONTADOR NO LIMITE (.contador.limite): fica vermelho e em negrito quando o texto chega ao máximo de caracteres */
 .contador.limite {
     color: #c0392b;
     font-weight: 600;
 }
 
+/* AÇÕES FINAIS (.acoes-finais): espaço acima da área com o link de voltar */
 .acoes-finais {
     margin-top: 18px;
 }
 
+/* LINK VOLTAR (.botao-voltar): texto azul para voltar à tela anterior */
 .botao-voltar {
     font-size: 14px;
     color: rgb(59, 59, 163);
 }
 
 /* ===== RESPONSIVIDADE (detalhes e finalização usam este CSS) ===== */
+
+/* TELAS MÉDIAS E CELULARES (até 700px): reduz espaços e fontes para caber na tela pequena */
 @media (max-width: 700px) {
+    /* PÁGINA no celular: margem menor em volta */
     body {
         padding: 14px;
     }
 
+    /* CONTAINER no celular: cards mais juntos e sem margem interna */
     .dashboard-container {
         gap: 18px;
         padding: 0;
     }
 
+    /* CARD no celular: menos espaço interno */
     .card {
         padding: 22px 16px;
     }
 
+    /* TÍTULOS no celular: fonte menor */
     .card h1,
     .card.card-comentarios h2 {
         font-size: 20px;
     }
 
+    /* CÉLULAS DA TABELA no celular: menos espaço e fonte menor; textos longos quebram em vez de estourar o card */
     table th,
     table td {
         padding: 8px;
@@ -384,23 +449,27 @@ table td {
         overflow-wrap: anywhere; /* textos longos não estouram o card */
     }
 
+    /* BOTÃO DO HISTÓRICO no celular: ocupa a largura toda, com o texto centralizado */
     .historico summary {
         width: 100%;
         text-align: center;
     }
 
+    /* BOTÃO FINALIZAR no celular: vira um bloco de largura total */
     .botao-finalizar {
         display: block;
         width: 100%;
         text-align: center;
     }
 
+    /* BOTÕES E LISTA DE STATUS no celular: largura total, mais fáceis de tocar */
     #area-status-membro select,
     #area-status-membro button,
     #formFinalizacao > button {
         width: 100%;
     }
 
+    /* CAMPOS DE TEXTO no celular: fonte de 16px */
     /* 16px evita o zoom automático do iOS ao focar um campo */
     .campo-finalizacao input,
     .campo-finalizacao select,
@@ -409,13 +478,16 @@ table td {
         font-size: 16px;
     }
 
+    /* AÇÕES FINAIS no celular: link de voltar centralizado */
     .acoes-finais {
         text-align: center;
     }
 }
 
+/* CELULARES PEQUENOS (até 420px): a tabela deixa de ter colunas e passa a empilhar */
 @media (max-width: 420px) {
     /* A tabela de detalhes vira blocos: rótulo em cima e valor em baixo. */
+    /* TABELA EMPILHADA: cada parte da tabela vira um bloco de largura total */
     table,
     tbody,
     tr,
@@ -425,6 +497,7 @@ table td {
         width: 100%;
     }
 
+    /* LINHA COMO CARTÃO (table tr): cada linha ganha borda própria e cantos arredondados */
     table tr {
         margin-bottom: 10px;
         border: 1px solid rgb(0, 0, 0);
@@ -432,12 +505,14 @@ table td {
         overflow: hidden;
     }
 
+    /* RÓTULO EMPILHADO (table th): fica em cima do valor, separado por uma linha */
     table th {
         width: 100%;
         border: none;
         border-bottom: 1px solid rgb(0, 0, 0);
     }
 
+    /* VALOR EMPILHADO (table td): fica embaixo do rótulo, com altura mínima para não colapsar quando vazio */
     table td {
         border: none;
         min-height: 38px;

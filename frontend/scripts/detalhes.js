@@ -21,6 +21,7 @@ const LIMITE_COMENTARIO = 500;
 // Guarda a demanda carregada para decidir quais ações aparecem.
 let demandaCarregada = null;
 
+// Atalho para document.getElementById
 function el(idElemento) {
   return document.getElementById(idElemento);
 }
@@ -35,6 +36,7 @@ function formatarData(valor) {
   return new Date(valor).toLocaleDateString("pt-BR");
 }
 
+// Data com horário, usada no histórico; sem data mostra um traço
 function formatarDataHora(valor) {
   if (!valor) {
     return "—";
@@ -48,12 +50,14 @@ function mostrarErro(msg) {
   area.textContent = msg;
   area.hidden = false;
 
+  // Esconde a mensagem de sucesso para as duas não aparecerem juntas
   const sucesso = el("sucesso");
   if (sucesso) {
     sucesso.hidden = true;
   }
 }
 
+// Mostra a mensagem de sucesso e esconde a de erro
 function mostrarSucesso(msg) {
   const area = el("sucesso");
   if (area) {
@@ -82,6 +86,7 @@ async function chamarApiDetalhes(caminho, opcoes) {
     throw new Error("Não foi possível conectar ao servidor. Verifique se a API está rodando.");
   }
 
+  // 401: sessão vencida, volta para o login
   if (resp.status === 401) {
     sair();
     throw new Error("Sua sessão expirou. Faça login novamente.");
@@ -101,6 +106,7 @@ async function carregarDemanda() {
     el("titulo").textContent = d.titulo;
     el("descricao").textContent = d.descricao;
 
+    // Cada nome é o campo do JSON e também o id da célula no HTML
     const campos = ["tipo", "prioridade", "status", "projetoId", "responsavelNome", ...CAMPOS_DATA];
     for (const campo of campos) {
       let valor = d[campo];
@@ -117,6 +123,7 @@ async function carregarDemanda() {
       el(campo).textContent = valor ?? "—";
     }
 
+    // Decide quais botões aparecem para o perfil do usuário
     configurarFinalizacao();
     configurarStatusMembro(d);
   } catch (e) {
@@ -181,12 +188,14 @@ const ROTULOS_CAMPO = {
   prazo: "prazo de finalização"
 };
 
+// Busca o histórico e monta uma frase por alteração
 async function carregarHistorico() {
   try {
     const linhas = await chamarApiDetalhes(`/demandas/${id}/historico`);
     const ul = el("historico");
     ul.innerHTML = "";
 
+    // Sem registros, mostra um aviso em vez de deixar a lista vazia
     if (!Array.isArray(linhas) || linhas.length === 0) {
       const li = document.createElement("li");
       li.textContent = "Nenhuma alteração registrada até o momento.";
@@ -243,11 +252,13 @@ function configurarStatusMembro(demanda) {
     ? (TRANSICOES_MEMBRO[demanda.status] || [])
     : [];
 
+  // Esconde a caixa se não há transição possível ou se a demanda não é do usuário logado
   if (permitidas.length === 0 || demanda.responsavelId !== usuario?.id) {
     area.hidden = true;
     return;
   }
 
+  // Monta as opções do select com os status permitidos
   const campo = el("status-membro");
   campo.replaceChildren(...permitidas.map(nome => {
     const opcao = document.createElement("option");
@@ -259,6 +270,7 @@ function configurarStatusMembro(demanda) {
   area.hidden = false;
 }
 
+// Envia o novo status do Membro via PUT
 async function salvarStatusMembro() {
   if (!demandaCarregada) {
     return;
@@ -268,11 +280,13 @@ async function salvarStatusMembro() {
   const novoStatus = campo.value;
   const permitidas = TRANSICOES_MEMBRO[demandaCarregada.status] || [];
 
+  // Confere de novo no cliente (a API também valida)
   if (!permitidas.includes(novoStatus)) {
     mostrarErro("Escolha uma transição de status permitida para o seu perfil.");
     return;
   }
 
+  // Desabilita o botão durante o envio para evitar cliques duplicados
   const botao = el("btn-salvar-status");
   botao.disabled = true;
 
@@ -295,11 +309,13 @@ async function salvarStatusMembro() {
     });
 
     mostrarSucesso(`Status alterado para ${novoStatus}.`);
+    // Recarrega a demanda e o histórico para mostrar o resultado
     await carregarDemanda();
     await carregarHistorico();
   } catch (e) {
     mostrarErro(e.message);
   } finally {
+    // Roda dando certo ou errado: o botão sempre volta a ficar ativo
     botao.disabled = false;
   }
 }
@@ -312,6 +328,7 @@ function iniciarTela() {
     return;
   }
 
+  // Liga os botões às suas funções
   el("btn-comentar").addEventListener("click", enviarComentario);
   el("btn-salvar-status").addEventListener("click", salvarStatusMembro);
 
