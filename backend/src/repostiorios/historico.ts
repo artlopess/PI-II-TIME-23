@@ -55,7 +55,7 @@ export async function listarHistorico(demandaId: number): Promise<HistoricoExibi
             h.campo                 AS "campo",
             h.valor_anterior        AS "valorAnterior",
             h.valor_novo            AS "valorNovo",
-            TO_CHAR(h.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS "dataHora"
+            TO_CHAR(h.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS.FF3') AS "dataHora"
        FROM historico h
        LEFT JOIN usuarios u ON u.id = h.usuario_id
       WHERE h.demanda_id = :demandaId

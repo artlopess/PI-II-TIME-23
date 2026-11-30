@@ -17,7 +17,7 @@ const COLUNAS = `c.id AS "id",
                  c.demanda_id AS "demandaId",
                  c.usuario_id AS "usuarioId",
                  c.texto AS "texto",
-                 TO_CHAR(c.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS "dataCriacao",
+                 TO_CHAR(c.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS.FF3')
                  NVL(u.nome, 'Desconhecido') AS "usuarioNome"`;
 
 // Lista os comentários de uma demanda com o nome do autor
