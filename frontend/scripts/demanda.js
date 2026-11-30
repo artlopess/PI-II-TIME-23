@@ -327,6 +327,7 @@ async function carregarDemanda(id) {
         document.getElementById("projeto").value = demanda.projetoId ?? "";
         document.getElementById("responsavel").value = demanda.responsavelId ?? "";
         document.getElementById("prazo").value = demanda.prazo ?? "";
+        prazoOriginal = demanda.prazo ?? "";
 
         // O status foi preenchido por configurarStatus() com as opções válidas.
         configurarStatus(demanda);
@@ -375,6 +376,19 @@ async function iniciarTela() {
 
 
 /* ===== VALIDAÇÃO DO FORMULÁRIO ===== */
+
+/* Prazo que veio da API ao abrir a tela de edição (vazio no cadastro). */
+let prazoOriginal = "";
+
+/* Data de hoje no computador do usuário, no formato AAAA-MM-DD */
+function dataDeHoje() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoje.getDate()).padStart(2, "0");
+
+    return ano + "-" + mes + "-" + dia;
+}
 
 /* Confere os campos antes de enviar. Devolve true quando está tudo certo. */
 function validarFormulario() {
@@ -449,15 +463,15 @@ function validarFormulario() {
     if (prazo === "") {
         /* Campo vazio é permitido, porque o prazo pode ser definido depois */
         limparErro("prazo", "erro-prazo");
+    } else if (prazo === prazoOriginal) {
+        /* Na edição, um prazo que não foi mexido não é conferido de novo.
+           Assim uma demanda atrasada ainda pode ter o status alterado. */
+        limparErro("prazo", "erro-prazo");
     } else {
-        /* new Date() cria uma data. A do prazo vem do campo, a de hoje vem do computador. */
-        const dataPrazo = new Date(prazo);
-        const hoje = new Date();
-
-        /* Zera o horário de hoje para comparar só o dia, e não a hora */
-        hoje.setHours(0, 0, 0, 0);
-
-        if (dataPrazo < hoje) {
+        /* Compara os textos AAAA-MM-DD. Antes usávamos new Date(prazo), que lê
+           a data como meia-noite em UTC (21h do dia anterior no Brasil):
+           escolher a data de hoje dava erro de "data que já passou". */
+        if (prazo < dataDeHoje()) {
             mostrarErro("prazo", "erro-prazo", "O prazo não pode ser uma data que já passou.");
             formularioValido = false;
         } else {
@@ -522,6 +536,17 @@ async function enviarParaApi() {
         metodo = "PUT";
     }
 
+    /* Desliga o botão enquanto espera a API: dois cliques seguidos
+       cadastravam a mesma demanda duas vezes. */
+    const botao = document.querySelector("form button[type=submit], form input[type=submit]");
+    if (botao !== null) {
+        botao.disabled = true;
+    }
+
+    /* Fica true quando a API salvou. Aí o botão continua desligado
+       até a tela mudar, para não salvar de novo nesse meio tempo. */
+    let salvou = false;
+
     try {
         const resposta = await requisitarApi(caminho, {
             method: metodo,
@@ -532,17 +557,37 @@ async function enviarParaApi() {
 
         /* 201 (criado) e 200 (alterado) são as respostas de sucesso */
         if (resposta.ok) {
+            salvou = true;
             mostrarSucesso(mensagemDaApi(dados, "Demanda salva com sucesso."));
 
             /* A data de última atualização muda a cada alteração salva,
                e quem define o valor é o servidor (item 2.2.8 do escopo). */
             if (dados) {
-                mostrarDatas(dados.demanda || dados);
+                const salva = dados.demanda || dados;
+                mostrarDatas(salva);
+
+                /* Na edição, o status mudou: refaz a lista de opções a partir do
+                   status novo. Sem isso, a tela continuava oferecendo as
+                   transições do status antigo. */
+                if (metodo === "PUT") {
+                    prazoOriginal = salva.prazo ?? "";
+                    configurarStatus(salva);
+                }
             }
 
-            /* Depois de cadastrar, limpa o formulário para o próximo cadastro */
+            /* Depois de salvar, volta sozinho para outra tela em 1,5 segundo,
+               para o usuário ver a mensagem de sucesso antes de sair:
+               cadastro volta para a listagem; edição volta para os detalhes. */
             if (metodo === "POST") {
-                document.querySelector("form").reset();
+                mostrarSucesso(mensagemDaApi(dados, "Demanda salva com sucesso.") + " Voltando para a listagem...");
+                setTimeout(function () {
+                    window.location.href = "listagem.html";
+                }, 1500);
+            } else {
+                mostrarSucesso(mensagemDaApi(dados, "Demanda salva com sucesso.") + " Voltando para os detalhes...");
+                setTimeout(function () {
+                    window.location.href = "detalhes.html?id=" + encodeURIComponent(id);
+                }, 1500);
             }
 
             return;
@@ -560,6 +605,11 @@ async function enviarParaApi() {
     } catch (erro) {
         /* Cai aqui quando o servidor está fora do ar */
         mostrarAviso("Não foi possível falar com o servidor. Confira se ele está rodando em " + URL_API + ".");
+    } finally {
+        /* Liga o botão de novo quando deu errado, para o usuário corrigir */
+        if (botao !== null && salvou === false) {
+            botao.disabled = false;
+        }
     }
 }
 
