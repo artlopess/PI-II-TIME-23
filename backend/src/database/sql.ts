@@ -1,4 +1,4 @@
-/* Time PI-II-TIME-23 - Utilitário para dividir scripts SQL em comandos executáveis */
+/* Leonardo Antunes de Souza - Utilitário para dividir scripts SQL em comandos executáveis */
 
 /**
  * Remove linhas de comentário (-- ...) e separa o script por ponto e vírgula.

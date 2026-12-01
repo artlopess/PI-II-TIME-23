@@ -1,4 +1,4 @@
-/* Time PI-II-TIME-23 - Rotina de seed do Oracle: recria tabelas e carrega os dados iniciais
+/* Leonardo Antunes de Souza - Rotina de seed do Oracle: recria tabelas e carrega os dados iniciais
  *
  * Uso: npm run seed (dentro da pasta backend, com o .env preenchido).
  * ATENÇÃO: este comando é destrutivo — ele apaga e recria as tabelas do sistema.
