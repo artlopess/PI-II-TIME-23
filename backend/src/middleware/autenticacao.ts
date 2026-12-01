@@ -73,7 +73,8 @@ export async function podeAcessarProjeto(usuario: any, projetoId: number): Promi
 // Regra completa de visibilidade do escopo:
 // - Administrador vê todas as demandas;
 // - Líder vê as demandas dos projetos aos quais está vinculado;
-// - Membro vê apenas as demandas atribuídas a ele (nos seus projetos).
+// - Membro vê as demandas dos projetos aos quais está vinculado (item 2.1.3).
+//   Alterar o status continua permitido só nas demandas atribuídas a ele (rota PUT).
 // Usada pela listagem, detalhes, comentários e dashboard.
 export async function podeVerDemanda(
   usuario: any,
@@ -91,10 +92,6 @@ export async function podeVerDemanda(
     return false;
   }
 
-  if (usuario.perfil === 'Membro da Equipe') {
-    return demanda.responsavelId !== null && Number(demanda.responsavelId) === Number(usuario.id);
-  }
-
-  // Líder de Projeto
+  // Líder e Membro: basta estar vinculado ao projeto da demanda
   return true;
 }

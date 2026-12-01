@@ -1,4 +1,4 @@
-// Time 23 - Vínculos usuário x projeto (tabela usuario_projetos)
+// Leonardo Antunes de Souza - Vínculos usuário x projeto (tabela usuario_projetos)
 // Antes essa informação vinha do array usuarioProjetos em data/dados.ts.
 // Administradores enxergam tudo; Líder e Membro só os projetos desta tabela.
 
