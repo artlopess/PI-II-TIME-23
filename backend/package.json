@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "API do Fluxo - Sistema de Acompanhamento de Demandas (PI-II-TIME-23)",
   "main": "src/server.ts",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -10,7 +10,7 @@
     "seed": "tsx src/database/seed.ts"
   },
   "keywords": [],
-  "author": "",
+  "author": "Leonardo Antunes de Souza",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

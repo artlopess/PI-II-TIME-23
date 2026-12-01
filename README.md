@@ -1,3 +1,5 @@
+<!-- Arthur Lopes Santos Silva - Documentação do projeto (README) -->
+
 #  PI - II - TIME 23
 ## Sistema de Acompanhamento de Demandas de Desenvolvimento
 
@@ -39,6 +41,16 @@ Cada demanda cadastrada no sistema possui informações como título, descriçã
 
 Pré-requisitos: **Node.js LTS** e um **Oracle** acessível (o driver `oracledb` usa modo *thin*, sem precisar de Instant Client).
 
+0. Crie o usuário do sistema no Oracle. No SQL Developer, conecte como `system` usando o **nome do serviço** do banco plugável (ex.: `orclpdb`, não SID) e rode:
+
+   ```sql
+   CREATE USER fluxo IDENTIFIED BY "Fluxo@2026";
+   GRANT CONNECT, RESOURCE, CREATE VIEW TO fluxo;
+   ALTER USER fluxo QUOTA UNLIMITED ON USERS;
+   ```
+
+   Não é preciso criar as tabelas à mão: o passo 3 (`npm run seed`) cria tudo.
+
 1. Instale as dependências do backend:
 
    ```bash
@@ -59,7 +71,7 @@ Pré-requisitos: **Node.js LTS** e um **Oracle** acessível (o driver `oracledb`
    | `DB_SENHA` | Senha desse usuário |
    | `DB_CONEXAO` | `host:porta/nome_do_serviço`, ex.: `localhost:1521/orclpdb` |
    | `JWT_SEGREDO` | **Obrigatório**: segredo usado para assinar os tokens JWT (sem ele a API não inicia; não há valor padrão) |
-   | `CORS_ORIGENS` | Origens do frontend autorizadas a chamar a API, separadas por vírgulas. Opcional; o padrão cobre `localhost`/`127.0.0.1` nas portas 3001 e 5500 |
+   | `CORS_ORIGENS` | Origens do frontend autorizadas a chamar a API, separadas por vírgulas. A porta do Live Server **precisa** estar nesta lista (ex.: se ele abrir em `5501`, inclua `http://127.0.0.1:5501`); senão o login mostra "Não foi possível conectar ao servidor". Depois de mudar o `.env`, reinicie a API |
 
 3. Crie as tabelas e carregue os dados iniciais:
 
@@ -80,6 +92,26 @@ Pré-requisitos: **Node.js LTS** e um **Oracle** acessível (o driver `oracledb`
    - `http://127.0.0.1:3001/pages/login.html`
 
    Depois do login, troque `login.html` por `detalhes.html?id=3` nessa mesma URL. **Não** digite `http://frontend/...`: `frontend` é uma pasta, não um endereço de servidor — use sempre `localhost` ou `127.0.0.1`.
+
+### Logins de teste
+
+Todos os usuários criados pelo seed usam a senha **`Senha@1234`**.
+
+| Perfil | E-mail |
+|--------|--------|
+| Administrador | `gabriel_augusto@fluxo.com` |
+| Administrador | `pedro_businari@fluxo.com` |
+| Líder de Projeto | `leonardo_souza@fluxo.com` |
+| Membro da Equipe | `arthur_lopes@fluxo.com` |
+| Membro da Equipe | `pedro_osti@fluxo.com` |
+
+### Problemas comuns
+
+| Erro | Solução |
+|------|---------|
+| `ORA-01017` no seed | Senha do `.env` diferente da senha do usuário `fluxo` no Oracle |
+| `ORA-12505` ou `NJS-503` | Oracle desligado ou conexão por SID: ligue os serviços `OracleServiceORCL` e o listener e use o nome do serviço (`orclpdb`) |
+| "Não foi possível conectar ao servidor" no login | API desligada (`npm run dev`) ou porta do Live Server fora do `CORS_ORIGENS` |
 
 ### Segurança da API
 
